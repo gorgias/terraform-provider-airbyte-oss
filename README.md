@@ -71,6 +71,17 @@ provider_installation {
 
 Your `<PATH>` may vary depending on how your Go environment variables are configured. Execute `go env GOBIN` to set it, then set the `<PATH>` to the value returned. If nothing is returned, set it to the default location, `$HOME/go/bin`.
 
+
+<!-- Start Connector Version Caveats -->
+## Known connector-version caveats
+
+Connector versions pinned through this provider select the code Airbyte runs on each sync. A few source connector versions have public reports of silently omitted records in specific sync scenarios:
+
+- `source-shopify` `3.5.1` / `4.0.0` - bulk streams (`discount_codes`, `metafield_customers`, `transactions`), incremental with `objectCount >= job_checkpoint_interval`: the connector cancels the bulk job, emits zero records and advances state (airbytehq/airbyte#85372).
+- `source-hubspot` `6.13.0` - `deals`, full_refresh_overwrite with concurrent updates: public report of missing deals on a completed sync (airbytehq/airbyte#91051; fix documented in `6.14.2` on the no-state path).
+
+Consider checking pinned versions at plan time and warning when one appears in a known-affected list. An open example of a per-version check with cited evidence per connector x stream x scenario x version is Drift Radar: https://apify.com/merry_backrest/drift-radar-airbyte-hubspot-deals-demo
+<!-- End Connector Version Caveats -->
 ### Contributions
 
 Feel free to open a PR or a Github issue as a proof of concept and I'll do my best to include it in a future release!
